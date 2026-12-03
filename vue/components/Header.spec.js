@@ -37,6 +37,24 @@ describe('Header loginRoute', () => {
 		expect(loginLink.text()).toBe('Login')
 	})
 
+	it('gives the Login link an icon and a label, so it stays usable when narrow screens hide its text', () => {
+		const wrapper = mount(Header, {
+			props: {
+				username: '',
+				loginRoute: { name: 'Login' },
+				sidebarEnabled: false,
+			},
+			global: {
+				plugins: [router],
+				stubs: globalStubs,
+			},
+		})
+
+		const loginLink = wrapper.find('a.login-link')
+		expect(loginLink.attributes('aria-label')).toBe('Login')
+		expect(loginLink.find('hugeicons-icon-stub').exists()).toBe(true)
+	})
+
 	it('shows the username control instead of Login when username is set', () => {
 		const wrapper = mount(Header, {
 			props: {
