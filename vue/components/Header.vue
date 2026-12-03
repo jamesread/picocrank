@@ -90,7 +90,9 @@
 					v-else-if="showLoginLink"
 					:to="loginRoute"
 					class="user-info flex-row neutral login-link"
+					aria-label="Login"
 				>
+					<HugeiconsIcon :icon="Login01Icon" width="1em" height="1em" aria-hidden="true" />
 					<span>Login</span>
 				</RouterLink>
 			</slot>
@@ -105,7 +107,7 @@
 	import { computed, nextTick, ref, useId, watch } from "vue";
 	import { RouterLink } from "vue-router";
 	import { HugeiconsIcon } from "@hugeicons/vue";
-	import { BulbIcon, Menu01Icon, Moon02Icon, MoreVerticalIcon, Sun01Icon, UserIcon } from "@hugeicons/core-free-icons";
+	import { BulbIcon, Login01Icon, Menu01Icon, Moon02Icon, MoreVerticalIcon, Sun01Icon, UserIcon } from "@hugeicons/core-free-icons";
 
 	import Breadcrumbs from "./Breadcrumbs.vue";
 	import TopBar from "./TopBar.vue";
@@ -358,7 +360,7 @@
 	font-weight: normal;
 }
 
-/* Narrow screens: icon only (the button's aria-label still names the user). */
+/* Narrow screens: icon only (the user button's and login link's aria-labels still name them). */
 @media (max-width: 768px) {
 	.user-info span {
 		display: none;
