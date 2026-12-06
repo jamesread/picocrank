@@ -14,18 +14,13 @@
                 <input type="checkbox" v-model="shortMonthSuffix" />
                 Short month suffix
             </label>
-            <button @click="goToToday">Today</button>
-            <button @click="previousMonth">‹</button>
-            <div class="date-picker-container">
-                <input 
-                    id="goto-date"
-                    type="month" 
-                    v-model="selectedDate"
-                    @change="goToSelectedDate"
-                    class="date-picker-input"
-                />
-            </div>
-            <button @click="nextMonth">›</button>
+            <CalendarNavigation
+                :view-mode="calendarViewMode"
+                v-model:focus-date="calendarFocusDate"
+                :current-month="currentMonthIndex"
+                :current-year="currentYear"
+                @month-change="handleMonthChange"
+            />
         </template>
 		<Calendar
 			:events="events"
@@ -35,6 +30,7 @@
 			:short-month-suffix="shortMonthSuffix"
 			:current-month="currentMonthIndex"
 			:current-year="currentYear"
+			:max-events-per-day="{ week: null }"
 			v-model:view-mode="calendarViewMode"
 			v-model:focus-date="calendarFocusDate"
 			@event-click="handleEventClick"
@@ -53,6 +49,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Calendar from '../components/Calendar.vue'
+import CalendarNavigation from '../components/CalendarNavigation.vue'
 import Section from '../components/Section.vue'
 import {
 	BeachIcon,
@@ -116,7 +113,6 @@ const currentYear = ref(new Date().getFullYear())
 const eventsCache = new Map()
 
 // Date picker state - using native HTML5 month input
-const selectedDate = ref('')
 
 // Simple seeded random number generator for consistent event generation
 function seededRandom(seed) {
@@ -310,101 +306,6 @@ function handleEventMoveRejected(payload) {
 	console.log('event-move-rejected', payload)
 }
 
-// Helper function to update the date picker value
-function updateDatePicker(monthIndex, year) {
-	const month = String(monthIndex + 1).padStart(2, '0')
-	selectedDate.value = `${year}-${month}`
-}
-
-// Navigation functions - using the same fast path as internal calendar navigation
-function previousMonth() {
-	const newMonth = currentMonthIndex.value === 0 ? 11 : currentMonthIndex.value - 1
-	const newYear = currentMonthIndex.value === 0 ? currentYear.value - 1 : currentYear.value
-	
-	// Update state directly (fast path)
-	currentMonthIndex.value = newMonth
-	currentYear.value = newYear
-	
-	// Update title
-	const date = new Date(newYear, newMonth, 1)
-	currentMonth.value = date.toLocaleDateString('en-US', { 
-		month: 'long', 
-		year: 'numeric' 
-	})
-	
-	// Update date picker
-	updateDatePicker(newMonth, newYear)
-
-	// Update events for surrounding months
-	events.value = getEventsForSurroundingMonths(newMonth, newYear)
-}
-
-function nextMonth() {
-	const newMonth = currentMonthIndex.value === 11 ? 0 : currentMonthIndex.value + 1
-	const newYear = currentMonthIndex.value === 11 ? currentYear.value + 1 : currentYear.value
-	
-	// Update state directly (fast path)
-	currentMonthIndex.value = newMonth
-	currentYear.value = newYear
-	
-	// Update title
-	const date = new Date(newYear, newMonth, 1)
-	currentMonth.value = date.toLocaleDateString('en-US', { 
-		month: 'long', 
-		year: 'numeric' 
-	})
-	
-	// Update date picker
-	updateDatePicker(newMonth, newYear)
-
-	// Update events for surrounding months
-	events.value = getEventsForSurroundingMonths(newMonth, newYear)
-}
-
-function goToToday() {
-	const now = new Date()
-	const newMonth = now.getMonth()
-	const newYear = now.getFullYear()
-	
-	// Update state directly (fast path)
-	currentMonthIndex.value = newMonth
-	currentYear.value = newYear
-	
-	// Update title
-	currentMonth.value = now.toLocaleDateString('en-US', { 
-		month: 'long', 
-		year: 'numeric' 
-	})
-	
-	// Update date picker
-	updateDatePicker(newMonth, newYear)
-
-	// Update events for surrounding months
-	events.value = getEventsForSurroundingMonths(newMonth, newYear)
-}
-
-function goToSelectedDate() {
-	if (!selectedDate.value) return
-	
-	// Parse the YYYY-MM format from the native date picker
-	const [year, month] = selectedDate.value.split('-').map(Number)
-	const monthIndex = month - 1 // Convert to 0-based month index
-	
-	// Update state directly (fast path)
-	currentMonthIndex.value = monthIndex
-	currentYear.value = year
-	
-	// Update title
-	const date = new Date(year, monthIndex, 1)
-	currentMonth.value = date.toLocaleDateString('en-US', { 
-		month: 'long', 
-		year: 'numeric' 
-	})
-
-	// Update events for surrounding months
-	events.value = getEventsForSurroundingMonths(monthIndex, year)
-}
-
 function handleViewChange({ mode, focusDate }) {
 	const query = { ...route.query }
 
@@ -437,9 +338,6 @@ function handleMonthChange(month, year) {
 		year: 'numeric' 
 	})
 	
-	// Update date picker to reflect the new month
-	updateDatePicker(month, year)
-	
 	setTimeout(() => {
 		// Load events for surrounding months (will use cache if available)
 		events.value = getEventsForSurroundingMonths(month, year)
@@ -460,7 +358,6 @@ onMounted(() => {
 		year: 'numeric',
 	})
 
-	updateDatePicker(initMonth, initYear)
 })
 </script>
 
@@ -472,59 +369,5 @@ onMounted(() => {
   font-size: 0.875rem;
   cursor: pointer;
   user-select: none;
-}
-
-.date-picker-container {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.date-picker-label {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #374151;
-}
-
-.date-picker-input {
-  padding: 0.5rem;
-  border: 1px solid #d1d5db;
-  border-radius: 4px;
-  font-size: 0.875rem;
-  background: white;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.date-picker-input:hover {
-  border-color: #9ca3af;
-}
-
-.date-picker-input:focus {
-  outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-
-/* Dark theme support */
-html[data-theme="dark"] {
-  .date-picker-label {
-    color: #d1d5db;
-  }
-  
-  .date-picker-input {
-    background: #374151;
-    border-color: #4b5563;
-    color: #f9fafb;
-  }
-  
-  .date-picker-input:hover {
-    border-color: #6b7280;
-  }
-  
-  .date-picker-input:focus {
-    border-color: #60a5fa;
-    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
-  }
 }
 </style>
