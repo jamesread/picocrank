@@ -2,6 +2,8 @@
 import { ref, computed, watch, onUnmounted } from 'vue'
 import { HugeiconsIcon } from '@hugeicons/vue'
 import ContextMenu from './ContextMenu.vue'
+import CalendarNavigation from './CalendarNavigation.vue'
+import { eventLimitForView, limitDayEvents } from '../composables/calendarEventLimit.js'
 
 const props = defineProps({
 	events: {
@@ -71,6 +73,14 @@ const props = defineProps({
 	focusDate: {
 		type: [Date, String, Number],
 		default: null,
+	},
+	/**
+	 * Most events a day cell shows before "+N more". A number or null (no limit) for every view,
+	 * or per view: `{ month: 3, week: null }`. Views left out keep the default (month 3, week 3, day all).
+	 */
+	maxEventsPerDay: {
+		type: [Number, Object],
+		default: undefined,
 	},
 })
 
@@ -360,9 +370,18 @@ function sortedEventsForDay(day) {
   })
 }
 
+const eventLimit = computed(() => eventLimitForView(props.maxEventsPerDay, internalViewMode.value))
+
+function limitedEventsForDay(day) {
+  return limitDayEvents(sortedEventsForDay(day), eventLimit.value)
+}
+
 function visibleEventsForDay(day) {
-  const sorted = sortedEventsForDay(day)
-  return internalViewMode.value === 'day' ? sorted : sorted.slice(0, 3)
+  return limitedEventsForDay(day).visible
+}
+
+function hiddenEventCount(day) {
+  return limitedEventsForDay(day).hiddenCount
 }
 
 // Calendar generation from persistent grid start
@@ -443,16 +462,19 @@ function previousMonth() {
     return
   }
 
+  goToMonth(viewMonth.value - 1, viewYear.value)
+}
+
+/** Shows month view's month (month may run past 0–11; the year rolls over). */
+function goToMonth(month, year) {
+  const first = new Date(year, month, 1)
   if (props.currentMonth !== undefined && props.currentYear !== undefined) {
-    const newMonth = viewMonth.value === 0 ? 11 : viewMonth.value - 1
-    const newYear = viewMonth.value === 0 ? viewYear.value - 1 : viewYear.value
-    emit('month-change', newMonth, newYear)
-    // Optimistically update grid anchor for smooth transition
-    gridStartDate.value = getStartOfGrid(new Date(newYear, newMonth, 1))
+    emit('month-change', first.getMonth(), first.getFullYear())
   } else {
-    internalCurrentDate.value = new Date(viewYear.value, viewMonth.value - 1, 1)
-    gridStartDate.value = getStartOfGrid(internalCurrentDate.value)
+    internalCurrentDate.value = first
   }
+  // Optimistically update grid anchor for smooth transition
+  gridStartDate.value = getStartOfGrid(first)
 }
 
 function nextMonth() {
@@ -465,15 +487,7 @@ function nextMonth() {
     return
   }
 
-  if (props.currentMonth !== undefined && props.currentYear !== undefined) {
-    const newMonth = viewMonth.value === 11 ? 0 : viewMonth.value + 1
-    const newYear = viewMonth.value === 11 ? viewYear.value + 1 : viewYear.value
-    emit('month-change', newMonth, newYear)
-    gridStartDate.value = getStartOfGrid(new Date(newYear, newMonth, 1))
-  } else {
-    internalCurrentDate.value = new Date(viewYear.value, viewMonth.value + 1, 1)
-    gridStartDate.value = getStartOfGrid(internalCurrentDate.value)
-  }
+  goToMonth(viewMonth.value + 1, viewYear.value)
 }
 
 function goToToday() {
@@ -637,6 +651,10 @@ function setView({ mode, focusDate: nextFocusDate } = {}) {
 
 defineExpose({
   setView,
+  /** Previous / next month, week or day, following the view. */
+  previous: previousMonth,
+  next: nextMonth,
+  goToToday,
   showMonthView: () => commitViewChange('month', currentDate.value),
   showWeekView: (date) => commitViewChange('week', date ?? gridStartDate.value),
   showDayView: (date) => commitViewChange('day', date ?? gridStartDate.value),
@@ -881,9 +899,14 @@ watch([viewMonth, viewYear], () => {
       <h2 class="calendar-title">{{ headerTitle }}</h2>
       <div class="calendar-nav-buttons">
         <slot name="nav-buttons">
-          <button @click="previousMonth" class="button neutral">‹</button>
-          <button @click="goToToday" class="button neutral">Today</button>
-          <button @click="nextMonth" class="button neutral">›</button>
+          <CalendarNavigation
+            :view-mode="internalViewMode"
+            :focus-date="gridStartDate"
+            :current-month="viewMonth"
+            :current-year="viewYear"
+            @update:focus-date="date => commitViewChange(internalViewMode, date)"
+            @month-change="goToMonth"
+          />
         </slot>
       </div>
     </div>
@@ -1005,10 +1028,10 @@ watch([viewMonth, viewYear], () => {
                 </slot>
               </div>
               <div
-                v-if="internalViewMode !== 'day' && day.events.length > 3"
+                v-if="hiddenEventCount(day) > 0"
                 class="more-events"
               >
-                +{{ day.events.length - 3 }} more
+                +{{ hiddenEventCount(day) }} more
               </div>
             </div>
           </div>
