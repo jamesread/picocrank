@@ -428,6 +428,12 @@ defineExpose({
 	align-self: flex-start;
 	position: sticky;
 	top: var(--picocrank-fixed-header-offset);
+	/*
+	 * A fixed header takes no space, so the sidebar's natural place is under it.
+	 * Sticky only moves it down when its container has room, which a container
+	 * no taller than its content (a short page on a tall screen) does not have.
+	 */
+	margin-top: var(--picocrank-fixed-header-offset);
 	/* dvh tracks mobile browser toolbars; vh is the fallback for older browsers. */
 	height: calc(100vh - var(--picocrank-fixed-header-offset));
 	height: calc(100dvh - var(--picocrank-fixed-header-offset));
