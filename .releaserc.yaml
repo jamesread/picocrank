@@ -9,7 +9,9 @@ plugins:
   - '@semantic-release/commit-analyzer'
   - '@semantic-release/release-notes-generator'
   - '@semantic-release/npm'
-  - '@semantic-release/github'
+  - - '@semantic-release/github'
+    - releasedLabels:
+        - 'progress: need-feedback-after-release'
 
 # Existing tags are v-prefixed (v1.41.0); keep that format.
 tagFormat: 'v${version}'

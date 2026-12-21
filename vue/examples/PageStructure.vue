@@ -174,6 +174,43 @@
 			</FormField>
 		</FormLayout>
 	</Section>
+
+	<Section title="Footer" subtitle="Links and details below the page">
+		<FormLayout @submit.prevent>
+			<FormField label="Footer" component-has-label>
+				<div>
+					<RadioGroup
+						name="ps-footer"
+						variant="boolean"
+						aria-label="Footer"
+						v-model="footer.enabled"
+						:options="showHideOptions"
+					/>
+					<p class="subtle">
+						The footer is rendered by <code>AppShell</code>'s <code>footer</code> slot, and is
+						omitted entirely when the slot is not used.
+					</p>
+				</div>
+			</FormField>
+
+			<FormField
+				v-for="element in footerElements"
+				:key="element.key"
+				:label="element.label"
+				component-has-label
+				:disabled="!footer.enabled"
+			>
+				<RadioGroup
+					:name="`ps-footer-${element.key}`"
+					variant="boolean"
+					:aria-label="element.label"
+					v-model="footer[element.key]"
+					:options="showHideOptions"
+					:disabled="!footer.enabled"
+				/>
+			</FormField>
+		</FormLayout>
+	</Section>
 </template>
 
 <script setup>
@@ -211,6 +248,15 @@ const headerUsernameOptions = [
 	{ label: 'tester', value: 'tester' },
 ]
 
+const footerElements = [
+	{ key: 'projectLink', label: 'Project link' },
+	{ key: 'version', label: 'Version' },
+	{ key: 'newVersion', label: 'New version available' },
+	{ key: 'docsLink', label: 'Documentation link' },
+	{ key: 'sourceLink', label: 'Source code link' },
+	{ key: 'copyright', label: 'Copyright' },
+]
+
 const sidebarEnabled = inject('sidebarEnabled')
 const toggleSidebarEnabled = inject('toggleSidebarEnabled')
 const brandingEnabled = inject('brandingEnabled')
@@ -229,6 +275,7 @@ const topBarEnabled = inject('topBarEnabled')
 const toggleTopBarEnabled = inject('toggleTopBarEnabled')
 const breadcrumbsEnabled = inject('breadcrumbsEnabled')
 const toggleBreadcrumbsEnabled = inject('toggleBreadcrumbsEnabled')
+const footer = inject('footer')
 const headerUsername = inject('headerUsername')
 const setHeaderUsername = inject('setHeaderUsername')
 const navigation = inject('navigation', null)
