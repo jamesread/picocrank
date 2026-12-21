@@ -38,7 +38,7 @@
     "@vue/test-utils": "^2.6.0",
     "eslint": "^10.17.0",
     "eslint-plugin-vue": "^10.13.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "happy-dom": "^21.0.4",
     "semantic-release": "^25.0.9",
     "unplugin-vue-components": "^32.1.0",
