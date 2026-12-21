@@ -59,8 +59,13 @@
 
 			<router-view />
 
-			<template #footer>
-				<span><a href="https://github.com/jamesread/picocrank">PicoCrank</a></span>
+			<template v-if="footer.enabled" #footer>
+				<span v-if="footer.projectLink"><a href="https://github.com/jamesread/picocrank">PicoCrank</a></span>
+				<span v-if="footer.version">Version: 1.2.3</span>
+				<span v-if="footer.newVersion"><a href="https://github.com/jamesread/picocrank/releases">New version available: 1.3.0</a></span>
+				<span v-if="footer.docsLink"><a href="https://github.com/jamesread/picocrank/tree/main/docs">Documentation</a></span>
+				<span v-if="footer.sourceLink"><a href="https://github.com/jamesread/picocrank">Source code</a></span>
+				<span v-if="footer.copyright">&copy; {{ currentYear }} Example Org</span>
 			</template>
 		</AppShell>
 	</Navigation>
@@ -69,7 +74,7 @@
 </template>
 
 <script setup>
-	import { ref, onMounted, provide, watch } from 'vue';
+	import { ref, reactive, onMounted, provide, watch } from 'vue';
 	import { useRouter } from 'vue-router';
 	import { UserIcon } from '@hugeicons/core-free-icons'
 
@@ -107,6 +112,18 @@
 	const breadcrumbsEnabled = ref(true);
 	const headerUsername = ref('tester');
 	const headerLoginRoute = { name: 'Login' };
+
+	// Footer elements, toggled from the Page structure example.
+	const footer = reactive({
+		enabled: true,
+		projectLink: true,
+		version: false,
+		newVersion: false,
+		docsLink: false,
+		sourceLink: false,
+		copyright: false,
+	});
+	const currentYear = new Date().getFullYear();
 
 	const { discoverThemes } = initCustomTheme({ includeSupplementalThemes: true });
 
@@ -277,6 +294,7 @@
 	provide('toggleBreadcrumbsEnabled', toggleBreadcrumbsEnabled);
 	provide('headerUsername', headerUsername);
 	provide('setHeaderUsername', setHeaderUsername);
+	provide('footer', footer);
 
 	watch(quickSearchRef, (quickSearch) => {
 		if (quickSearch) {
