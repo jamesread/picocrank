@@ -144,6 +144,8 @@ html[data-theme="dark"] {
 
 	--input-bg-color: var(--waffle-cream);
 	--input-fg-color: var(--waffle-foreground);
+	--input-placeholder-color: color-mix(in srgb, var(--input-fg-color) 85%, var(--input-bg-color));
+	--control-checked-fg: var(--text-color);
 }
 
 html[data-theme="dark"] section .section-header,

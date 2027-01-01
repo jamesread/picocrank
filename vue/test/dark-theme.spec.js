@@ -42,7 +42,16 @@ describe('dark theme contrast', () => {
 		['--control-checked-fg', '--control-checked-hover-bg'],
 		['--disabled-text-color', '--disabled-background-color'],
 		['--input-fg-color', '--input-bg-color'],
+		['--input-placeholder-color', '--input-bg-color'],
 	])('%s meets WCAG AA on %s', (fg, bg) => {
 		expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5)
+	})
+
+	it('keeps placeholders distinguishable from typed text', () => {
+		expect(contrast('--input-fg-color', '--input-placeholder-color')).toBeGreaterThanOrEqual(1.5)
+	})
+
+	it.each(['--control-checked-fg', '--input-placeholder-color'])('waffles, which has light surfaces in dark mode, overrides %s', (token) => {
+		expect(readTokens('supplemental-themes/waffles/theme.css').has(token)).toBe(true)
 	})
 })
