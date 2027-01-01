@@ -33,15 +33,16 @@ html[data-theme="dark"] {
 	--hover-text-color: var(--on-accent-fg);
 
 	--disabled-background-color: #333;
-	--disabled-text-color: #999;
+	--disabled-text-color: #aaa;
 
 	--input-bg-color: #4e4e4e;
-	--input-fg-color: var(--text-color);
+	--input-fg-color: #fff;
+	--input-placeholder-color: #c0c0c0;
 	--control-option-bg-color: var(--section-bg-color);
 	--control-hover-bg-color: var(--hover-background-color);
 	--control-checked-bg: color-mix(in srgb, #8fb59a 45%, var(--section-bg-color));
 	--control-checked-hover-bg: color-mix(in srgb, #8fb59a 55%, var(--section-bg-color));
-	--control-checked-fg: var(--text-color);
+	--control-checked-fg: #fff;
 
 	--menu-item-hover-background-color: var(--hover-background-color);
 	--menu-dropdown-background-color: var(--section-bg-color);
@@ -58,6 +59,12 @@ html[data-theme="dark"] {
 
 	--progress-track-bg-color: var(--table-uneditable-bg);
 	--progress-fill-bg-color: #8fb59a;
+
+	--karma-good-tint: color-mix(in srgb, var(--karma-good) 30%, var(--standout-bg-color));
+	--karma-bad-tint: color-mix(in srgb, var(--karma-bad) 45%, var(--standout-bg-color));
+	--karma-severe-tint: color-mix(in srgb, var(--karma-severe) 40%, var(--standout-bg-color));
+	--karma-note-tint: color-mix(in srgb, var(--karma-note) 30%, var(--standout-bg-color));
+	--karma-old-tint: color-mix(in srgb, var(--karma-old) 30%, var(--standout-bg-color));
 
 	--karma-info-tint: color-mix(in srgb, var(--karma-info) 30%, var(--standout-bg-color));
 	--karma-info-wash: color-mix(in srgb, var(--karma-info) 22%, var(--standout-bg-color));
